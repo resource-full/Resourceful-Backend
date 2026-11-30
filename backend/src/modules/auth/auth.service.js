@@ -38,6 +38,33 @@ class AuthService {
       authProvider: 'local'
     });
 
+    // Auto-generate referral code from firstname + lastname
+    let referralCode = `${user.firstName || ''}${user.lastName || ''}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .substring(0, 20);
+
+    if (referralCode.length < 3) {
+      referralCode = referralService.generateCode(6);
+    }
+
+    // Ensure uniqueness by appending a numeric suffix if needed
+    let code = referralCode;
+    let suffix = 0;
+    while (await User.findOne({ referralCode: code, _id: { $ne: user._id } })) {
+      suffix++;
+      const suffixStr = suffix.toString();
+      const trimmedBase = referralCode.substring(0, Math.max(0, 20 - suffixStr.length));
+      code = trimmedBase + suffixStr;
+      if (code.length < 3) {
+        code = referralService.generateCode(6);
+        break;
+      }
+    }
+
+    user.referralCode = code;
+    await referralService.createReferralRecord(user._id, code);
+
     // If a referral code was provided, complete the referral
     let referral = null;
     if (ref) {

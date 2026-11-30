@@ -18,6 +18,17 @@ class ReferralService {
   }
 
   /**
+   * Create a referral record for a user with a given code
+   */
+  async createReferralRecord(userId, code) {
+    return await Referral.create({
+      code,
+      referrer: userId,
+      status: 'pending'
+    });
+  }
+
+  /**
    * Get or create a referral code for a user and return the full referral link.
    * Code is derived from firstname + lastname (alphanumeric, lowercase).
    * If the name-based code is taken, a numeric suffix is appended (e.g. johnsmith1).
