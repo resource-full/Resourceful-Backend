@@ -4,7 +4,11 @@ const passport = require('passport');
 
 class AuthController {
   register = asyncHandler(async (req, res) => {
-    const result = await authService.register(req.body);
+    const ref = req.cookies?.ref || null;
+    const result = await authService.register(req.body, ref);
+    
+    // Clear the referral cookie after registration
+    res.clearCookie('ref', { path: '/' });
     
     res.status(201).json({
       success: true,
@@ -44,7 +48,10 @@ class AuthController {
       }
       
       try {
-        const result = await authService.oauthLogin(user, 'google', req.query?.ref);
+        const result = await authService.oauthLogin(user, 'google', req.cookies?.ref);
+        
+        // Clear the referral cookie after consuming it
+        res.clearCookie('ref', { path: '/' });
         
         // Redirect to frontend with tokens
         const tokenParams = new URLSearchParams({
@@ -82,7 +89,10 @@ class AuthController {
       }
       
       try {
-        const result = await authService.oauthLogin(user, 'linkedin', req.query?.ref);
+        const result = await authService.oauthLogin(user, 'linkedin', req.cookies?.ref);
+        
+        // Clear the referral cookie after consuming it
+        res.clearCookie('ref', { path: '/' });
         
         const tokenParams = new URLSearchParams({
           accessToken: result.accessToken,

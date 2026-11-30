@@ -8,8 +8,8 @@ const config = require('../../config/env');
 const referralService = require('../referral/referral.service');
 
 class AuthService {
-  async register(userData) {
-    const { firstName, lastName, email, password, ref } = userData;
+  async register(userData, ref = null) {
+    const { firstName, lastName, email, password } = userData;
     
     // Validate required fields
     if (!firstName || !lastName) {

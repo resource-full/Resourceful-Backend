@@ -21,6 +21,7 @@
   "dependencies": {
     "axios": "^1.18.1",
     "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
     "bullmq": "^6.0.5",
     "chartjs-node-canvas": "^5.0.0",
     "cloudinary": "^1.41.3",
