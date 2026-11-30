@@ -33,6 +33,14 @@ async function run() {
     ]},
     { name: 'users', indexes: [
       [{ username: 1 }, { email: 1 }],
+      [{ referralCode: 1 }],
+      [{ referredBy: 1 }],
+    ]},
+    { name: 'referrals', indexes: [
+      [{ code: 1 }],
+      [{ referrer: 1, status: 1, createdAt: -1 }],
+      [{ referee: 1 }],
+      [{ status: 1 }],
     ]},
     { name: 'transactions', indexes: [
       [{ user: 1, createdAt: -1 }],

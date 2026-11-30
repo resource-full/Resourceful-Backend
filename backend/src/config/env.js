@@ -21,6 +21,10 @@ module.exports = {
   
   CLIENT_URL: process.env.CLIENT_URL,
   CLIENT_URLS: process.env.CLIENT_URLS ? process.env.CLIENT_URLS.split(',') : [],
+
+  // Referral Configuration
+  REFERRAL_DOMAIN: process.env.REFERRAL_DOMAIN, // e.g. https://rfull.co
+  REFERRAL_REDIRECT_URL: process.env.REFERRAL_REDIRECT_URL, // e.g. https://resourcefull-v2.vercel.app/onboarding
   
   // Email Configuration
   RESEND_API_KEY: process.env.RESEND_API_KEY,

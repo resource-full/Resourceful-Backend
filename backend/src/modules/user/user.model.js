@@ -251,6 +251,23 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   }],
+
+  // Referral fields
+  referralCode: {
+    type: String,
+    unique: true,
+    sparse: true,
+    trim: true,
+    lowercase: true,
+    minlength: [3, 'Referral code must be at least 3 characters'],
+    maxlength: [20, 'Referral code cannot be more than 20 characters'],
+    match: [/^[a-zA-Z0-9]+$/, 'Referral code can only contain letters and numbers']
+  },
+  referredBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+  },
   
   // Profile status
   profileStatus: {
@@ -396,5 +413,7 @@ userSchema.index({ industry: 1 });
 userSchema.index({ savedResources: 1 });
 userSchema.index({ savedPathways: 1 });
 userSchema.index({ savedHubs: 1 });
+userSchema.index({ referralCode: 1 });
+userSchema.index({ referredBy: 1 });
 
 module.exports = mongoose.model('User', userSchema);

@@ -5,10 +5,11 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const emailService = require('../../services/email.service');
 const config = require('../../config/env');
+const referralService = require('../referral/referral.service');
 
 class AuthService {
   async register(userData) {
-    const { firstName, lastName, email, password } = userData;
+    const { firstName, lastName, email, password, ref } = userData;
     
     // Validate required fields
     if (!firstName || !lastName) {
@@ -36,6 +37,17 @@ class AuthService {
       password,
       authProvider: 'local'
     });
+
+    // If a referral code was provided, complete the referral
+    let referral = null;
+    if (ref) {
+      try {
+        referral = await referralService.completeReferral(ref, user._id);
+      } catch (err) {
+        // Referral errors should not block registration
+        console.error('[Referral] Failed to complete referral:', err.message);
+      }
+    }
     
     const { accessToken, refreshToken } = generateTokens(user._id);
     
@@ -55,10 +67,12 @@ class AuthService {
         role: user.role,
         authProvider: user.authProvider,
         onboardingCompleted: user.onboardingCompleted,
-        onboardingStep: user.onboardingStep
+        onboardingStep: user.onboardingStep,
+        referredBy: user.referredBy
       },
       accessToken,
-      refreshToken
+      refreshToken,
+      ...(referral && { referral })
     };
   }
   
