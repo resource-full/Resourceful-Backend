@@ -18,7 +18,9 @@ class ReferralService {
   }
 
   /**
-   * Get or create a referral code for a user and return the full referral link
+   * Get or create a referral code for a user and return the full referral link.
+   * Code is derived from firstname + lastname (alphanumeric, lowercase).
+   * If the name-based code is taken, a numeric suffix is appended (e.g. johnsmith1).
    */
   async getOrCreateReferralCode(userId) {
     const user = await User.findById(userId);
@@ -36,19 +38,41 @@ class ReferralService {
       };
     }
 
-    // Generate a unique code
-    let code;
+    // Build base code from firstname + lastname
+    const baseCode = `${user.firstName || ''}${user.lastName || ''}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .substring(0, 20);
+
+    let code = baseCode.length >= 3 ? baseCode : this.generateCode(6);
+
+    // Ensure uniqueness by appending a numeric suffix if needed
     let attempts = 0;
     const maxAttempts = 10;
+    let suffix = 0;
+
     while (attempts < maxAttempts) {
-      code = this.generateCode(6);
-      const existing = await User.findOne({ referralCode: code });
+      const existing = await User.findOne({
+        referralCode: code,
+        _id: { $ne: userId }
+      });
       if (!existing) break;
+
+      suffix++;
+      const suffixStr = suffix.toString();
+      const trimmedBase = baseCode.substring(0, Math.max(0, 20 - suffixStr.length));
+      code = trimmedBase + suffixStr;
+
+      if (code.length < 3) {
+        code = this.generateCode(6);
+        break;
+      }
+
       attempts++;
     }
 
     if (attempts >= maxAttempts) {
-      throw new ApiError(500, 'Failed to generate a unique referral code');
+      code = this.generateCode(6);
     }
 
     // Create the referral record

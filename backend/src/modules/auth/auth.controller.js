@@ -44,7 +44,7 @@ class AuthController {
       }
       
       try {
-        const result = await authService.oauthLogin(user, 'google');
+        const result = await authService.oauthLogin(user, 'google', req.query?.ref);
         
         // Redirect to frontend with tokens
         const tokenParams = new URLSearchParams({
@@ -82,7 +82,7 @@ class AuthController {
       }
       
       try {
-        const result = await authService.oauthLogin(user, 'linkedin');
+        const result = await authService.oauthLogin(user, 'linkedin', req.query?.ref);
         
         const tokenParams = new URLSearchParams({
           accessToken: result.accessToken,

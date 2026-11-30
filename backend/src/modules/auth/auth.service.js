@@ -132,13 +132,26 @@ class AuthService {
   }
   
   // Handle OAuth login/register
-  async oauthLogin(profile, provider) {
+  async oauthLogin(profile, provider, ref = null) {
     const { accessToken, refreshToken } = generateTokens(profile._id);
     
     // Save refresh token
     profile.refreshToken = refreshToken;
     profile.refreshTokenExpire = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     await profile.save({ validateBeforeSave: false });
+
+    // Complete referral if a ref code was provided
+    if (ref) {
+      try {
+        await referralService.completeReferral(ref, profile._id);
+        // Refresh referredBy on the profile object for the response
+        const refreshed = await User.findById(profile._id).select('referredBy');
+        profile.referredBy = refreshed?.referredBy;
+      } catch (err) {
+        // Referral errors should not block OAuth login
+        console.error('[Referral] OAuth referral failed:', err.message);
+      }
+    }
     
     return {
       user: {
@@ -151,7 +164,8 @@ class AuthService {
         authProvider: profile.authProvider,
         onboardingCompleted: profile.onboardingCompleted,
         onboardingStep: profile.onboardingStep,
-        avatar: profile.avatar
+        avatar: profile.avatar,
+        referredBy: profile.referredBy
       },
       accessToken,
       refreshToken
