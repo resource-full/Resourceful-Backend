@@ -27,6 +27,7 @@ const exploreRoutes = require('./modules/explore/explore.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
 const payoutRoutes = require('./modules/payout/payout.routes');
 const referralRoutes = require('./modules/referral/referral.routes');
+const referralController = require('./modules/referral/referral.controller');
 
 const app = express();
 
