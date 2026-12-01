@@ -142,6 +142,9 @@ app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/admin/payouts', payoutRoutes);
 app.use('/api/v1/referrals', referralRoutes);
 
+// Root-level short referral link redirect (e.g. https://rfull.store/ade)
+app.get('/:code', referralController.redirectReferral);
+
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({

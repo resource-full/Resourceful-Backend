@@ -95,7 +95,9 @@ class AuthService {
         authProvider: user.authProvider,
         onboardingCompleted: user.onboardingCompleted,
         onboardingStep: user.onboardingStep,
-        referredBy: user.referredBy
+        referredBy: user.referredBy,
+        referralCode: user.referralCode,
+        referralLink: user.referralCode ? `${config.REFERRAL_DOMAIN?.replace(/\/$/, '')}/${user.referralCode}` : null
       },
       accessToken,
       refreshToken,
@@ -151,7 +153,9 @@ class AuthService {
         authProvider: user.authProvider,
         onboardingCompleted: user.onboardingCompleted,
         onboardingStep: user.onboardingStep,
-        avatar: user.avatar
+        avatar: user.avatar,
+        referralCode: user.referralCode,
+        referralLink: user.referralCode ? `${config.REFERRAL_DOMAIN?.replace(/\/$/, '')}/${user.referralCode}` : null
       },
       accessToken,
       refreshToken
@@ -192,7 +196,9 @@ class AuthService {
         onboardingCompleted: profile.onboardingCompleted,
         onboardingStep: profile.onboardingStep,
         avatar: profile.avatar,
-        referredBy: profile.referredBy
+        referredBy: profile.referredBy,
+        referralCode: profile.referralCode,
+        referralLink: profile.referralCode ? `${config.REFERRAL_DOMAIN?.replace(/\/$/, '')}/${profile.referralCode}` : null
       },
       accessToken,
       refreshToken

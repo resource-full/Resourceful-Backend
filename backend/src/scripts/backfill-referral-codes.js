@@ -1,8 +1,9 @@
 const mongoose = require('mongoose');
 require('dotenv').config();
-const User = require('./src/modules/user/user.model');
-const Referral = require('./src/modules/referral/referral.model');
-const referralService = require('./src/modules/referral/referral.service');
+const User = require('../modules/user/user.model');
+const Referral = require('../modules/referral/referral.model');
+const referralService = require('../modules/referral/referral.service');
+const config = require('../config/env');
 
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
 
@@ -15,10 +16,13 @@ async function run() {
     $or: [{ referralCode: { $exists: false } }, { referralCode: null }, { referralCode: '' }]
   });
 
-  console.log(`Found ${usersWithoutCode.length} users without referral code`);
+  console.log(`Found ${usersWithoutCode.length} users without referral code\n`);
 
   let success = 0;
   let failed = 0;
+  const results = [];
+
+  const domain = config.REFERRAL_DOMAIN?.replace(/\/$/, '') || '';
 
   for (const user of usersWithoutCode) {
     try {
@@ -55,8 +59,16 @@ async function run() {
         status: 'pending'
       });
 
+      const referralLink = domain ? `${domain}/${code}` : code;
       success++;
-      console.log(`[${success}] ${user.email} -> code: ${code}`);
+      results.push({
+        name: user.name || `${user.firstName} ${user.lastName}`,
+        email: user.email,
+        code,
+        referralLink
+      });
+
+      console.log(`[${success}] ${user.email} -> ${referralLink}`);
     } catch (err) {
       failed++;
       console.error(`Failed for ${user.email}:`, err.message);
@@ -64,6 +76,25 @@ async function run() {
   }
 
   console.log(`\nDone. Success: ${success}, Failed: ${failed}`);
+
+  if (results.length > 0) {
+    console.log('\n=== USERS WITH REFERRAL LINKS ===');
+    console.log('Name'.padEnd(25) + ' | Email'.padEnd(30) + ' | Referral Code'.padEnd(20) + ' | Referral Link');
+    console.log('-'.repeat(95));
+    for (const r of results) {
+      console.log(
+        (r.name || 'N/A').padEnd(25) +
+        ' | ' +
+        (r.email || 'N/A').padEnd(30) +
+        ' | ' +
+        r.code.padEnd(20) +
+        ' | ' +
+        r.referralLink
+      );
+    }
+    console.log('='.repeat(95) + '\n');
+  }
+
   await mongoose.disconnect();
 }
 
